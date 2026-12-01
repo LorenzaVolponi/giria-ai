@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getTopicalAuthoritySummary } from "@/lib/topical-authority";
 
+export const dynamic = "force-static";
+export const revalidate = 86400;
+
 export async function GET() {
   const site = process.env.NEXT_PUBLIC_SITE_URL || "https://giria-ai.volponi.tech";
   const summary = getTopicalAuthoritySummary();

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getOrganicDataset } from "@/lib/organic-intelligence";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 86400;
 
 const esc = (v: string) => v.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\"/g,"&quot;").replace(/'/g,"&apos;");
 

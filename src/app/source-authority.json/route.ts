@@ -3,6 +3,9 @@ import { SLANG_DATA } from "@/lib/slang-data";
 import { evaluateIndexQuality } from "@/lib/index-quality";
 import { buildSourceAuthority } from "@/lib/source-authority";
 
+export const dynamic = "force-static";
+export const revalidate = 86400;
+
 export async function GET() {
   const site = process.env.NEXT_PUBLIC_SITE_URL || "https://giria-ai.volponi.tech";
   const records = SLANG_DATA.filter((entry) => evaluateIndexQuality(entry).indexable).map((entry) => ({ term: entry.term, ...buildSourceAuthority(entry.term), url: `${site}/source-authority/${encodeURIComponent(entry.term.toLowerCase().trim().replace(/\s+/g, "-"))}` }));
