@@ -63,7 +63,8 @@ function pushUnique(index: Map<string, SlangTerm[]>, key: string, term: SlangTer
     index.set(key, [term]);
     return;
   }
-  if (bucket[bucket.length - 1] !== term && !bucket.includes(term)) bucket.push(term);
+  // Index construction visits each term once; duplicates can only be adjacent.
+  if (bucket[bucket.length - 1] !== term) bucket.push(term);
 }
 
 function ensureSearchIndexes() {
@@ -129,7 +130,13 @@ export function getRelatedTerms(termOrValue: SlangTerm | string, limit = 5): Sla
   ensurePrimaryIndexes();
   const base = typeof termOrValue === "string" ? resolveIndexedTerm(termOrValue) : termOrValue;
   if (!base) return [];
-  return (categoryIndex!.get(base.category) ?? []).filter((term) => term.term !== base.term).slice(0, Math.max(0, limit));
+  const result: SlangTerm[] = [];
+  if (limit <= 0) return result;
+  for (const term of categoryIndex!.get(base.category) ?? []) {
+    if (term.term !== base.term) result.push(term);
+    if (result.length >= limit) break;
+  }
+  return result;
 }
 
 export function searchIndexedTerms(query: string, limit = 10): SlangTerm[] {

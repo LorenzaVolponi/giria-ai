@@ -1,15 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getOrganicDataset } from "@/lib/organic-intelligence";
-import { recordCrawlerHit } from "@/lib/crawler-intelligence";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 86400;
 
 function xmlEscape(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&apos;");
 }
 
-export async function GET(request: NextRequest) {
-  recordCrawlerHit(request.headers.get("user-agent"), "/sitemap-terms.xml");
+export async function GET() {
   const urls = getOrganicDataset()
     .filter((item) => item.indexability.indexable)
     .map((item) => {

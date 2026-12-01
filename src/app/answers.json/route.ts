@@ -3,7 +3,8 @@ import { SLANG_DATA } from "@/lib/slang-data";
 import { evaluateIndexQuality } from "@/lib/index-quality";
 import { buildGeoAnswerSurface } from "@/lib/geo-answer-surface";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 86400;
 
 export async function GET() {
   const site = process.env.NEXT_PUBLIC_SITE_URL || "https://giria-ai.volponi.tech";

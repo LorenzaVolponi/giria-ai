@@ -4,6 +4,9 @@ import { evaluateIndexQuality } from "@/lib/index-quality";
 import { getEditorialEvidence } from "@/lib/editorial-evidence";
 import { getFreshnessSignal } from "@/lib/organic-intelligence";
 
+export const dynamic = "force-static";
+export const revalidate = 86400;
+
 export async function GET() {
   const site = process.env.NEXT_PUBLIC_SITE_URL || "https://giria-ai.volponi.tech";
   const generatedAt = new Date().toISOString();
