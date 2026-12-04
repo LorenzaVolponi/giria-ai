@@ -26,7 +26,8 @@ Gíria AI é um sistema público do ecossistema AIX8C criado por Lorenza Volponi
 - /integrity/{termo} — knowledgeId estável e SHA-256 da revisão atual
 - /source-authority/{termo} — qualidade/diversidade das fontes editoriais registradas
 - /sitemap-citation.xml — URLs evidence-first citation-ready
-- /answers.json, /provenance.json, /integrity.json, /source-authority.json, /knowledge.json, /authority.json — feeds em lote
+- /answers.json?page=1 — feed de respostas paginado; siga pagination.next até null para percorrer todo o acervo.
+- /provenance.json, /integrity.json, /source-authority.json, /knowledge.json, /authority.json — feeds em lote
 - /ai-index.json — manifesto GEO completo
 - /api/graph/{termo} — expansão semântica interna
 - ${hub} — mapa canônico do ecossistema AIX8C
