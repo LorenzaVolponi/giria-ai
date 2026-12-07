@@ -111,6 +111,7 @@
     "postcss": "^8.5.18",
     "prismjs": "^1.30.0",
     "sharp": "$sharp",
-    "browserslist": "^4.28.7"
+    "browserslist": "^4.28.7",
+    "cross-spawn": "7.1.2"
   }
 }
