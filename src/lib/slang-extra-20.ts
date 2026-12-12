@@ -1,4 +1,5 @@
 import type { SlangTerm } from './slang-data';
+import { CURATED_SLANG_2026 } from './slang-curated-2026';
 
 export const EXTRA_SLANG_DATA_20: SlangTerm[] = [
   {
@@ -253,4 +254,5 @@ export const EXTRA_SLANG_DATA_20: SlangTerm[] = [
     popularityStatus: 'ativo',
     region: 'Brasil',
   },
+  ...CURATED_SLANG_2026,
 ];

@@ -45,27 +45,25 @@ describe("GEO discovery and citation contracts", () => {
     expect(first).toHaveProperty("evidenceBacked");
   });
 
-  it("publishes Question and Answer records without manufacturing bulk readiness", async () => {
+  it("publishes a compact answer feed and keeps complete answers on per-term endpoints", async () => {
     const res = await answersGet();
-    const data = await res.json();
+    const raw = await res.text();
+    const data = JSON.parse(raw);
 
     expect(res.status).toBe(200);
     expect(data["@type"]).toBe("DataFeed");
     expect(data.itemCount).toBeGreaterThan(0);
     expect(data.dataFeedElement).toHaveLength(data.itemCount);
     expect(data.readinessPolicy).toContain("citation");
+    expect(Buffer.byteLength(raw, "utf8")).toBeLessThan(12 * 1024 * 1024);
 
     const first = data.dataFeedElement[0];
     expect(first["@type"]).toBe("Question");
     expect(first.acceptedAnswer["@type"]).toBe("Answer");
-    expect(first.acceptedAnswer.text.length).toBeGreaterThan(20);
-    expect(first.authority.canonicalUrl).toContain("/o-que-significa/");
-    expect(first.authority.citationUrl).toContain("/citation/");
-    expect(first.authority.citationReady).toBeNull();
-    expect(first.responsePolicy.preferredCitation).toBe(first.authority.canonicalUrl);
-    expect(first.responsePolicy.mayStateAsEditoriallySupported).toBeNull();
-    expect(first.responsePolicy.readinessMustBeChecked).toBe(true);
-    expect(first.responsePolicy.readinessEndpoint).toBe(first.authority.citationUrl);
+    expect(first.acceptedAnswer.url).toContain("/answer/");
+    expect(first.citation).toContain("/citation/");
+    expect(first.url).toContain("/o-que-significa/");
+    expect(first).not.toHaveProperty("text");
   });
 
   it("publishes topical authority as an internal coverage signal, not external consensus", async () => {
