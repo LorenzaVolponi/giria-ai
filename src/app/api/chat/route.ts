@@ -134,7 +134,7 @@ function lookupTerm(query: string): SlangTerm[] {
   const contains: SlangTerm[] = [];
   if (normalized.length < 3) return [];
   for (const [key, terms] of index.entries()) {
-    if (key.includes(normalized)) {
+    if (key.startsWith(normalized + " ")) {
       contains.push(...terms);
     }
   }
@@ -149,25 +149,18 @@ function lookupMultipleTerms(phrase: string): Map<string, SlangTerm> {
   const words = normalize(phrase).split(" ");
   const found = new Map<string, SlangTerm>();
 
-  // Try multi-word phrases first (up to 4 words)
-  for (let len = 4; len >= 2; len--) {
-    for (let i = 0; i <= words.length - len; i++) {
+  // Longest non-overlapping match, preserving sentence order.
+  for (let i = 0; i < words.length;) {
+    let consumed = 1;
+    for (let len = Math.min(8, words.length - i); len >= 1; len--) {
       const chunk = words.slice(i, i + len).join(" ");
-      const match = index.get(chunk);
-      if (match && match.length > 0 && !found.has(normalize(match[0].term))) {
-        found.set(normalize(match[0].term), match[0]);
-      }
+      const matches = index.get(chunk);
+      if (!matches?.length) continue;
+      for (const term of matches) found.set(normalize(term.term), term);
+      consumed = len;
+      break;
     }
-  }
-
-  // Then single words
-  for (const word of words) {
-    if (word.length < 2) continue;
-    if (found.has(word)) continue;
-    const match = index.get(word);
-    if (match && match.length > 0) {
-      found.set(word, match[0]);
-    }
+    i += consumed;
   }
 
   return found;
@@ -362,7 +355,7 @@ function detectIntent(message: string): {
   category?: string;
 } {
   const normalized = normalize(message);
-  const words = normalized.split(" ").filter((w) => w.length > 1);
+  const words = normalized.split(" ").filter(Boolean);
 
   // Remove common stop words from term extraction
   const stopWords = new Set([
@@ -388,7 +381,7 @@ function detectIntent(message: string): {
 
   // Greeting
   if (
-    /^(oi|ola|hey|eai|eaí|fala|salve|bom dia|boa tarde|boa noite|hello|hi|sup)/.test(
+    /^(oi|ola|hey|eai|eaí|fala|salve|bom dia|boa tarde|boa noite|hello|hi|sup)$/.test(
       normalized
     )
   ) {
@@ -619,7 +612,7 @@ Eu sou um **assistente especializado em gírias, expressões e linguagem da inte
 
 ### Nosso dicionário:
 - **${SLANG_DATA.length.toLocaleString("pt-BR")}+ termos** catalogados
-- Atualizado com as gírias mais recentes de 2024/2025
+- Base local de gírias e expressões cadastradas
 - Cobrimos **${CATEGORIES.length} categorias** diferentes
 
 Diga: "Me surpreenda!" para conhecer algumas gírias! 🚀`;
@@ -691,7 +684,7 @@ ${disambiguationPrompt}
 Se não estiver na base ainda, você pode enviar essa gíria aqui: ${SUGGESTION_PAGE_LINK}
 Tente pesquisar uma gíria similar ou me pergunte sobre outra!`;
       }
-      return `${groundedOnlyNotice()}\n\n${formatTermCard(results[0])}`;
+      return `${groundedOnlyNotice()}\n\n${results.length > 1 ? "Há mais de uma interpretação possível; confirme a frase e a região.\n\n" + formatMultiTermResponse(results) : formatTermCard(results[0])}`;
     }
 
     case "phrase_translation": {
@@ -762,7 +755,7 @@ A linguagem dos adolescentes brasileiros é **incrivelmente dinâmica**, mistura
 - 📱 **Abreviações e linguagem de conversa**
 - 🗺️ **Regionalismos brasileiros**
 
-### Gírias em alta agora:
+### Exemplos da nossa base:
 ${trendingTerms
   .map(
     (t) =>
@@ -888,6 +881,9 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       ));
     }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return withSecurityHeaders(NextResponse.json({ error: "Payload inválido." }, { status: 400 }));
+    }
     const {
       messages,
       message,
@@ -939,6 +935,10 @@ export async function POST(request: NextRequest) {
         { error: "`onlyChatResponse` e `listChatResponses` não podem ser true ao mesmo tempo." },
         { status: 400 }
       ));
+    }
+
+    if ((message !== undefined && typeof message !== "string") || [messages, history].some((items) => items?.some((m) => !m || typeof m.content !== "string" || !["user", "assistant", "system"].includes(m.role)))) {
+      return withSecurityHeaders(NextResponse.json({ error: "Mensagem ou histórico inválido." }, { status: 400 }));
     }
 
     // Support both `messages` (array) and `message` (string) formats
