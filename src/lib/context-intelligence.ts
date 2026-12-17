@@ -19,7 +19,7 @@ function detectFromNgrams(input: string): SlangTerm | null {
   if (direct) return direct;
 
   const tokens = normalized.split(/\s+/).filter(Boolean);
-  const maxGram = Math.min(6, tokens.length);
+  const maxGram = Math.min(8, tokens.length);
   let best: { term: SlangTerm; score: number } | null = null;
 
   for (let size = maxGram; size >= 1; size--) {
@@ -54,10 +54,10 @@ export function detectTermInContext(input: string): SlangTerm | null {
 
 function detectPlatform(input: string, term: SlangTerm | null) {
   const text = normalize(input);
-  if (/tiktok|reels|shorts/.test(text)) return "vídeo curto / redes sociais";
-  if (/discord|steam|valorant|lol|fortnite|minecraft|jogo|game|ranked|partida/.test(text)) return "games / comunidade gamer";
-  if (/twitter|tweet|x.com|threads/.test(text)) return "rede social / conversa pública";
-  if (/whatsapp|grupo|dm|direct|mensagem|mandou|falou/.test(text)) return "mensagem / conversa privada";
+  if (/\b(tiktok|reels|shorts)\b/.test(text)) return "vídeo curto / redes sociais";
+  if (/\b(discord|steam|valorant|lol|fortnite|minecraft|jogo|game|ranked|partida)\b/.test(text)) return "games / comunidade gamer";
+  if (/\b(twitter|tweet|x com|threads)\b/.test(text)) return "rede social / conversa pública";
+  if (/\b(whatsapp|grupo|dm|direct|mensagem|mandou|falou)\b/.test(text)) return "mensagem / conversa privada";
   if (term?.category === "gaming" || term?.category === "games") return "games / comunidade gamer";
   if (term?.category === "redes_sociais" || term?.category === "meme") return "redes sociais / cultura digital";
   return null;
@@ -89,13 +89,13 @@ export function analyzeContext(input: string, fallbackTerm: SlangTerm | null = n
   const richContext = wordCount >= 8;
   const platform = detectPlatform(input, detectedTerm);
   const tone = detectTone(detectedTerm);
+  // A lexical match does not establish the speaker’s actual intent.
   const alternatives: ContextAlternative[] = [];
   const directMatch = Boolean(getIndexedTerm(input));
 
   let confidenceScore = detectedTerm ? (directMatch ? 0.97 : exactInSentence ? 0.9 : 0.42) : 0.2;
-  if (hasContext && exactInSentence) confidenceScore += 0.02;
-  if (richContext && exactInSentence) confidenceScore += 0.01;
-  if (platform && exactInSentence) confidenceScore += 0.01;
+  // Sentence length and platform mentions alone do not increase certainty.
+  if (richContext && !exactInSentence) confidenceScore = Math.min(confidenceScore, 0.42);
   confidenceScore = Math.max(0.1, Math.min(0.99, confidenceScore));
 
   const confidence: ConfidenceLevel = confidenceScore >= 0.85 ? "alta" : confidenceScore >= 0.55 ? "media" : "baixa";
@@ -111,7 +111,7 @@ export function analyzeContext(input: string, fallbackTerm: SlangTerm | null = n
     ? !exactInSentence && !directMatch
       ? `Uma possibilidade é “${detectedTerm.term}”: ${detectedTerm.adultTranslation || detectedTerm.meaning}. Ainda não há evidência suficiente para confirmar.`
       : hasContext
-      ? `Aqui, “${detectedTerm.term}” provavelmente quer dizer: ${detectedTerm.adultTranslation}`
+      ? `Na base, “${detectedTerm.term}” pode significar: ${detectedTerm.adultTranslation}`
       : detectedTerm.adultTranslation
     : "Não há evidência suficiente para afirmar o significado com segurança. Envie a frase inteira ou diga onde apareceu.";
 
