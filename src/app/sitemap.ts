@@ -9,6 +9,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${site}/`, changeFrequency: "daily", priority: 1 },
     { url: `${site}/o-que-significa`, changeFrequency: "daily", priority: 0.95 },
+    { url: `${site}/girias`, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${site}/girias/regionais`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${site}/guias`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${site}/observatorio`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${site}/imprensa`, changeFrequency: "monthly", priority: 0.75 },
     { url: `${site}/sobre`, changeFrequency: "monthly", priority: 0.7 },
