@@ -1,4 +1,5 @@
 import { getIndexedTerm, searchIndexedTerms } from "@/lib/slang-index";
+import { detectTermInContext } from "@/lib/context-intelligence";
 import type { InformalityLevel, TranslationResponse } from "@/types/translation";
 import { sanitizeUserInput } from "@/lib/security";
 
@@ -28,15 +29,25 @@ export function translateSlang(input: string): TranslationResponse {
     };
   }
 
+  const contextual = detectTermInContext(normalized);
+  if (contextual) {
+    return {
+      input, normalized,
+      traducaoFormal: contextual.adultTranslation,
+      explicacaoContextual: `Expressão identificada na frase: "${contextual.term}". ${contextual.context}`,
+      intencaoSocialEmocional: contextual.contextNotes || "O sentido depende da situação.",
+      nivelInformalidade: detectInformality(normalized), source: "local",
+    };
+  }
   const related = searchIndexedTerms(normalized, 3);
   if (related.length > 0) {
     const top = related[0];
     return {
       input,
       normalized,
-      traducaoFormal: top.adultTranslation,
-      explicacaoContextual: `Não houve match exato. Melhor aproximação para "${top.term}": ${top.context}`,
-      intencaoSocialEmocional: top.contextNotes || "Expressão de grupo/comunidade digital.",
+      traducaoFormal: "Não foi possível confirmar uma tradução.",
+      explicacaoContextual: `Não houve match exato. Sugestão não confirmada: "${top.term}". ${top.context}`,
+      intencaoSocialEmocional: "Não é possível inferir a intenção sem confirmar a expressão.",
       nivelInformalidade: detectInformality(normalized),
       source: "local",
     };
@@ -47,7 +58,7 @@ export function translateSlang(input: string): TranslationResponse {
     normalized,
     traducaoFormal: "Não encontrei uma tradução exata para essa gíria.",
     explicacaoContextual: "Pode ser uma variação local, meme novo ou grafia alternativa.",
-    intencaoSocialEmocional: "Possível tentativa de humor, aproximação social ou reforço de identidade de grupo.",
+    intencaoSocialEmocional: "Intenção indeterminada sem contexto adicional.",
     nivelInformalidade: detectInformality(normalized),
     source: "local",
   };
