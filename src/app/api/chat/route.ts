@@ -769,7 +769,15 @@ O melhor jeito de entender é **praticando**! Digite qualquer gíria que ouviu e
     case "out_of_scope":
     default: {
       if (isContextualFollowUp && lastAssistantMessage) {
-        const previousTerms = lookupMultipleTerms(lastAssistantMessage);
+        const quoted = Array.from(lastAssistantMessage.matchAll(/["“]([^"”]+)["”]/g), (match) => match[1]);
+        const explicit = new Map<string, SlangTerm>();
+        for (const quote of quoted) {
+          const key = normalize(quote);
+          const matches = getTermIndex().get(key) ?? [];
+          const canonical = matches.filter((term) => normalize(term.term) === key);
+          for (const term of canonical.length ? canonical : matches) explicit.set(normalize(term.term), term);
+        }
+        const previousTerms = explicit.size ? explicit : lookupMultipleTerms(lastAssistantMessage);
         const previousCandidates = Array.from(previousTerms.values());
 
         if (previousCandidates.length > 1) {
