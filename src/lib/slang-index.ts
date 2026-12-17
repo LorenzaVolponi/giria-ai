@@ -107,7 +107,16 @@ export function getIndexedTerm(value: string): SlangTerm | undefined {
   const key = normalizeSlangKey(value);
   if (!key) return undefined;
   ensurePrimaryIndexes();
-  return exactIndex!.get(key);
+  const exact = exactIndex!.get(key);
+  if (exact) return exact;
+  // Expressive elongation: only try runs of three or more letters.
+  // Preserve genuine double letters before trying the single-letter form.
+  if (!/([a-z])\1{2,}/.test(key)) return undefined;
+  const doubled = key.replace(/([a-z])\1{2,}/g, "$1$1");
+  const single = key.replace(/([a-z])\1{2,}/g, "$1");
+  const a = exactIndex!.get(doubled);
+  const b = exactIndex!.get(single);
+  return a && b && a !== b ? undefined : a ?? b;
 }
 
 export function resolveIndexedTerm(value: string): SlangTerm | undefined {
