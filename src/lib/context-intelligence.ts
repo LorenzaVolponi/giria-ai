@@ -111,7 +111,7 @@ export function analyzeContext(input: string, fallbackTerm: SlangTerm | null = n
     ? !exactInSentence && !directMatch
       ? `Uma possibilidade é “${detectedTerm.term}”: ${detectedTerm.adultTranslation || detectedTerm.meaning}. Ainda não há evidência suficiente para confirmar.`
       : hasContext
-      ? `Na base, “${detectedTerm.term}” pode significar: ${detectedTerm.adultTranslation}`
+      ? `Nesta frase, “${detectedTerm.term}” provavelmente tem o sentido registrado na base: ${detectedTerm.adultTranslation}. A intenção depende do contexto.`
       : detectedTerm.adultTranslation
     : "Não há evidência suficiente para afirmar o significado com segurança. Envie a frase inteira ou diga onde apareceu.";
 
