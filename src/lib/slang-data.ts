@@ -122,107 +122,7 @@ export const RISK_CONFIG: Record<
 // Slang Data — 250+ termos (Geração Z, Alpha, Twitter, TikTok, Memes, Gaming)
 // =============================================================================
 const rawSlangData: Array<SlangTerm | undefined> = [
-  ...([
-  {
-    "term": "meter o shape",
-    "meaning": "Desenvolver um físico musculoso ou definido por meio de treino.",
-    "adultTranslation": "Desenvolver um físico musculoso ou definido por meio de treino.",
-    "context": "Uso informal; o sentido depende da frase e da comunidade.",
-    "category": "lifestyle",
-    "riskLevel": "green",
-    "safeExample": "Vou meter o shape este ano.",
-    "contextNotes": "Considere o contexto antes de inferir a intenção.",
-    "origin": "Uso coloquial ou digital; origem específica não verificada.",
-    "variations": [
-      "metendo o shape",
-      "meteu o shape"
-    ],
-    "popularityStatus": "ativo",
-    "region": "Brasil / internet"
-  },
-  {
-    "term": "papo reto",
-    "meaning": "Falar com franqueza, sem rodeios ou brincadeira.",
-    "adultTranslation": "Falar com franqueza, sem rodeios ou brincadeira.",
-    "context": "Uso informal; o sentido depende da frase e da comunidade.",
-    "category": "expressão",
-    "riskLevel": "green",
-    "safeExample": "Papo reto, precisamos conversar.",
-    "contextNotes": "Considere o contexto antes de inferir a intenção.",
-    "origin": "Uso coloquial ou digital; origem específica não verificada.",
-    "variations": [
-      "na moral papo reto"
-    ],
-    "popularityStatus": "ativo",
-    "region": "Brasil / internet"
-  },
-  {
-    "term": "de milhões",
-    "meaning": "Expressão hiperbólica para elogiar algo considerado excelente.",
-    "adultTranslation": "Expressão hiperbólica para elogiar algo considerado excelente.",
-    "context": "Uso informal; o sentido depende da frase e da comunidade.",
-    "category": "elogio",
-    "riskLevel": "green",
-    "safeExample": "Esse look é de milhões.",
-    "contextNotes": "Considere o contexto antes de inferir a intenção.",
-    "origin": "Uso coloquial ou digital; origem específica não verificada.",
-    "variations": [
-      "de milhoes"
-    ],
-    "popularityStatus": "ativo",
-    "region": "Brasil / internet"
-  },
-  {
-    "term": "tankei",
-    "meaning": "Aguentei, suportei ou consegui lidar com algo, frequentemente em tom de humor.",
-    "adultTranslation": "Aguentei, suportei ou consegui lidar com algo, frequentemente em tom de humor.",
-    "context": "Uso informal; o sentido depende da frase e da comunidade.",
-    "category": "meme",
-    "riskLevel": "green",
-    "safeExample": "Não tankei essa piada.",
-    "contextNotes": "Considere o contexto antes de inferir a intenção.",
-    "origin": "Uso coloquial ou digital; origem específica não verificada.",
-    "variations": [
-      "tankar",
-      "tanko"
-    ],
-    "popularityStatus": "ativo",
-    "region": "Brasil / internet"
-  },
-  {
-    "term": "não tankei",
-    "meaning": "Não consegui suportar, acreditar ou conter o riso diante de algo.",
-    "adultTranslation": "Não consegui suportar, acreditar ou conter o riso diante de algo.",
-    "context": "Uso informal; o sentido depende da frase e da comunidade.",
-    "category": "meme",
-    "riskLevel": "green",
-    "safeExample": "Não tankei o final do vídeo.",
-    "contextNotes": "Considere o contexto antes de inferir a intenção.",
-    "origin": "Uso coloquial ou digital; origem específica não verificada.",
-    "variations": [
-      "nao tankei",
-      "não tanko"
-    ],
-    "popularityStatus": "ativo",
-    "region": "Brasil / internet"
-  },
-  {
-    "term": "é dentro",
-    "meaning": "Expressa aceitação ou interesse; pode ter conotação sexual conforme a situação.",
-    "adultTranslation": "Expressa aceitação ou interesse; pode ter conotação sexual conforme a situação.",
-    "context": "Uso informal; o sentido depende da frase e da comunidade.",
-    "category": "expressão",
-    "riskLevel": "yellow",
-    "safeExample": "Pizza hoje? É dentro.",
-    "contextNotes": "Considere o contexto antes de inferir a intenção.",
-    "origin": "Uso coloquial ou digital; origem específica não verificada.",
-    "variations": [
-      "e dentro"
-    ],
-    "popularityStatus": "ativo",
-    "region": "Brasil / internet"
-  }
-] satisfies SlangTerm[]),
+
   // ---------------------------------------------------------------------------
   // GREEN — Inofensivo
   // ---------------------------------------------------------------------------
@@ -8916,6 +8816,107 @@ const rawSlangData: Array<SlangTerm | undefined> = [
   ...(Array.isArray(EXTRA_SLANG_DATA_19) ? EXTRA_SLANG_DATA_19 : []),
   ...(Array.isArray(EXTRA_SLANG_DATA_20) ? EXTRA_SLANG_DATA_20 : []),
   ...(Array.isArray(REGIONAL_SLANG_DATA) ? REGIONAL_SLANG_DATA : []),
+  ...([
+  {
+    "term": "meter o shape",
+    "meaning": "Desenvolver um físico musculoso ou definido por meio de treino.",
+    "adultTranslation": "Desenvolver um físico musculoso ou definido por meio de treino.",
+    "context": "Uso informal; o sentido depende da frase e da comunidade.",
+    "category": "lifestyle",
+    "riskLevel": "green",
+    "safeExample": "Vou meter o shape este ano.",
+    "contextNotes": "Considere o contexto antes de inferir a intenção.",
+    "origin": "Uso coloquial ou digital; origem específica não verificada.",
+    "variations": [
+      "metendo o shape",
+      "meteu o shape"
+    ],
+    "popularityStatus": "ativo",
+    "region": "Brasil / internet"
+  },
+  {
+    "term": "papo reto",
+    "meaning": "Falar com franqueza, sem rodeios ou brincadeira.",
+    "adultTranslation": "Falar com franqueza, sem rodeios ou brincadeira.",
+    "context": "Uso informal; o sentido depende da frase e da comunidade.",
+    "category": "expressão",
+    "riskLevel": "green",
+    "safeExample": "Papo reto, precisamos conversar.",
+    "contextNotes": "Considere o contexto antes de inferir a intenção.",
+    "origin": "Uso coloquial ou digital; origem específica não verificada.",
+    "variations": [
+      "na moral papo reto"
+    ],
+    "popularityStatus": "ativo",
+    "region": "Brasil / internet"
+  },
+  {
+    "term": "de milhões",
+    "meaning": "Expressão hiperbólica para elogiar algo considerado excelente.",
+    "adultTranslation": "Expressão hiperbólica para elogiar algo considerado excelente.",
+    "context": "Uso informal; o sentido depende da frase e da comunidade.",
+    "category": "elogio",
+    "riskLevel": "green",
+    "safeExample": "Esse look é de milhões.",
+    "contextNotes": "Considere o contexto antes de inferir a intenção.",
+    "origin": "Uso coloquial ou digital; origem específica não verificada.",
+    "variations": [
+      "de milhoes"
+    ],
+    "popularityStatus": "ativo",
+    "region": "Brasil / internet"
+  },
+  {
+    "term": "tankei",
+    "meaning": "Aguentei, suportei ou consegui lidar com algo, frequentemente em tom de humor.",
+    "adultTranslation": "Aguentei, suportei ou consegui lidar com algo, frequentemente em tom de humor.",
+    "context": "Uso informal; o sentido depende da frase e da comunidade.",
+    "category": "meme",
+    "riskLevel": "green",
+    "safeExample": "Não tankei essa piada.",
+    "contextNotes": "Considere o contexto antes de inferir a intenção.",
+    "origin": "Uso coloquial ou digital; origem específica não verificada.",
+    "variations": [
+      "tankar",
+      "tanko"
+    ],
+    "popularityStatus": "ativo",
+    "region": "Brasil / internet"
+  },
+  {
+    "term": "não tankei",
+    "meaning": "Não consegui suportar, acreditar ou conter o riso diante de algo.",
+    "adultTranslation": "Não consegui suportar, acreditar ou conter o riso diante de algo.",
+    "context": "Uso informal; o sentido depende da frase e da comunidade.",
+    "category": "meme",
+    "riskLevel": "green",
+    "safeExample": "Não tankei o final do vídeo.",
+    "contextNotes": "Considere o contexto antes de inferir a intenção.",
+    "origin": "Uso coloquial ou digital; origem específica não verificada.",
+    "variations": [
+      "nao tankei",
+      "não tanko"
+    ],
+    "popularityStatus": "ativo",
+    "region": "Brasil / internet"
+  },
+  {
+    "term": "é dentro",
+    "meaning": "Expressa aceitação ou interesse; pode ter conotação sexual conforme a situação.",
+    "adultTranslation": "Expressa aceitação ou interesse; pode ter conotação sexual conforme a situação.",
+    "context": "Uso informal; o sentido depende da frase e da comunidade.",
+    "category": "expressão",
+    "riskLevel": "yellow",
+    "safeExample": "Pizza hoje? É dentro.",
+    "contextNotes": "Considere o contexto antes de inferir a intenção.",
+    "origin": "Uso coloquial ou digital; origem específica não verificada.",
+    "variations": [
+      "e dentro"
+    ],
+    "popularityStatus": "ativo",
+    "region": "Brasil / internet"
+  }
+] satisfies SlangTerm[]),
   ...(Array.isArray(GENERATED_SLANG_10K) ? GENERATED_SLANG_10K : []),
 ];
 
