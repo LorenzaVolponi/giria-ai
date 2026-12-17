@@ -42,7 +42,7 @@ const benefits = [
   { icon: Zap, title: "Rápido", text: "Respostas diretas\ne sem enrolação." },
   { icon: Target, title: "Contextual", text: "Entendemos a frase inteira,\nnão só a palavra." },
   { icon: ShieldCheck, title: "Confiável", text: "Explicações claras,\nhumanas e atualizadas." },
-  { icon: LockKeyhole, title: "Privado", text: "Sua pesquisa não fica\nsalva nem é exposta." },
+  { icon: LockKeyhole, title: "Privado", text: "Evite inserir dados\npessoais nas consultas." },
 ];
 
 function LogoMark({ small = false }: { small?: boolean }) {
@@ -112,6 +112,16 @@ export default function EliteHomeLanding() {
     } catch {
       setFeedback(null);
     }
+  }
+
+  async function shareResult() {
+    if (!translation) return;
+    const url = new URL("/o-que-significa", window.location.origin);
+    const text = [translation.term, translation.contextualMeaning || translation.adultTranslation || translation.meaning].filter(Boolean).join(": ");
+    try {
+      if (navigator.share) await navigator.share({ title: "Gíria AI", text, url: url.href });
+      else await navigator.clipboard.writeText(text + "\n" + url.href);
+    } catch { /* Cancellation or unavailable clipboard. */ }
   }
 
   const intelligence = translation?.intelligence;
@@ -210,7 +220,7 @@ export default function EliteHomeLanding() {
                     <ResultCard label="Origem" value={translation.origin} />
                   </div>
                   <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#173526]/8 pt-5 text-sm">
-                    <span className="mr-1 text-[#173526]/48">Fez sentido?</span>
+                    <button type="button" onClick={() => void shareResult()} className="min-h-10 rounded-full border border-[#173526]/10 px-4 font-semibold">Compartilhar explicação</button><span className="mr-1 text-[#173526]/48">Fez sentido?</span>
                     <button type="button" onClick={() => void sendFeedback("correct")} disabled={Boolean(feedback)} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#173526]/10 px-4 font-semibold text-[#173526]/68"><ThumbsUp className="h-4 w-4" />Sim</button>
                     <button type="button" onClick={() => void sendFeedback("incorrect")} disabled={Boolean(feedback)} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#173526]/10 px-4 font-semibold text-[#173526]/68"><ThumbsDown className="h-4 w-4" />Não</button>
                     {feedback ? <span className="ml-1 text-[#173526]/42">Valeu.</span> : null}
@@ -254,6 +264,15 @@ export default function EliteHomeLanding() {
           </div>
         </section>
 
+        <section className="mx-auto mb-10 w-full max-w-[1020px] px-5">
+          <div className="rounded-[22px] border border-[#ded9c7] bg-white p-6 sm:p-8">
+            <h2 className="text-2xl font-semibold">Explore a linguagem brasileira</h2>
+            <p className="mt-2 text-sm leading-6">Descubra significados, exemplos e contextos de expressões da internet e do cotidiano.</p>
+            <a href="/o-que-significa" className="mt-4 inline-flex rounded-xl bg-[#d8d100] px-5 py-3 font-semibold text-[#111]">Explorar dicionário de gírias</a>
+            <p className="mt-6 text-sm leading-6">Gostou do projeto? Compartilhe com alguém ou conheça o código aberto e as formas de contribuir.</p>
+            <a href="https://github.com/LorenzaVolponi/giria-ai" className="mt-2 inline-flex font-semibold underline underline-offset-4">Apoiar o projeto no GitHub</a>
+          </div>
+        </section>
         <footer className="mt-auto border-t border-[#173526]/10 bg-[linear-gradient(180deg,rgba(255,255,255,.35),rgba(247,244,215,.55))] px-6 py-7 md:px-12 lg:px-16">
           <div className="mx-auto grid max-w-[1320px] items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center justify-center gap-3 md:justify-start">
