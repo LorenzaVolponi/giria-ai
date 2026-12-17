@@ -128,6 +128,15 @@ export default function EliteHomeLanding() {
 
   const supportUrl = process.env.NEXT_PUBLIC_SUPPORT_URL;
   const safeSupportUrl = supportUrl && /^https:\/\//i.test(supportUrl) ? supportUrl : null;
+  const [pixCopied, setPixCopied] = useState(false);
+  const pixKey = "007aibr@gmail.com";
+  async function copyPix() {
+    try {
+      await navigator.clipboard.writeText(pixKey);
+      setPixCopied(true);
+      setTimeout(() => setPixCopied(false), 2500);
+    } catch { setPixCopied(false); }
+  }
   const intelligence = translation?.intelligence;
 
   return (
@@ -224,7 +233,7 @@ export default function EliteHomeLanding() {
                     <ResultCard label="Origem" value={translation.origin} />
                   </div>
                   <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#173526]/8 pt-5 text-sm">
-                    <button type="button" onClick={() => void shareResult()} className="min-h-10 rounded-full border border-[#173526]/10 px-4 font-semibold">Compartilhar explicação</button><span className="mr-1 text-[#173526]/48">Fez sentido?</span>
+                    <button type="button" onClick={() => void shareResult()} className="min-h-10 rounded-full border border-[#173526]/10 px-4 font-semibold">Compartilhar explicação</button><a href="#apoie" className="min-h-10 inline-flex items-center rounded-full border border-[#173526]/10 px-4 font-semibold">Apoiar com Pix</a><span className="mr-1 text-[#173526]/48">Fez sentido?</span>
                     <button type="button" onClick={() => void sendFeedback("correct")} disabled={Boolean(feedback)} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#173526]/10 px-4 font-semibold text-[#173526]/68"><ThumbsUp className="h-4 w-4" />Sim</button>
                     <button type="button" onClick={() => void sendFeedback("incorrect")} disabled={Boolean(feedback)} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#173526]/10 px-4 font-semibold text-[#173526]/68"><ThumbsDown className="h-4 w-4" />Não</button>
                     {feedback ? <span className="ml-1 text-[#173526]/42">Valeu.</span> : null}
@@ -275,6 +284,17 @@ export default function EliteHomeLanding() {
             <a href="/o-que-significa" className="mt-4 inline-flex rounded-xl bg-[#d8d100] px-5 py-3 font-semibold text-[#111]">Explorar dicionário de gírias</a>
             <p className="mt-6 text-sm leading-6">Gostou do projeto? Compartilhe com alguém ou conheça o código aberto e as formas de contribuir.</p>
             {safeSupportUrl && <a href={safeSupportUrl} target="_blank" rel="noopener noreferrer" className="mt-4 mr-4 inline-flex rounded-xl bg-[#d8d100] px-5 py-3 font-semibold text-[#111]">Apoiar financeiramente</a>}
+            <div id="apoie" className="mt-5 rounded-2xl border border-[#ded9c7] bg-[#fcfaf0] p-5">
+              <h3 className="text-lg font-bold">Apoie o Gíria AI com Pix 💛</h3>
+              <p className="mt-2 text-sm leading-6">Se o Gíria AI te ajudou, contribua com qualquer valor para apoiar o projeto. É totalmente opcional.</p>
+              <label className="mt-3 block text-xs font-semibold">Chave Pix (e-mail)</label>
+              <div className="mt-1 flex flex-wrap items-center gap-3">
+                <code className="select-all break-all text-sm">{pixKey}</code>
+                <button type="button" onClick={() => void copyPix()} className="rounded-xl bg-[#d8d100] px-4 py-3 text-sm font-bold text-[#111]">{pixCopied ? "Chave copiada!" : "Copiar chave Pix"}</button>
+              </div>
+              <p className="mt-3 text-xs leading-5">Abra o aplicativo do seu banco, escolha Pix por chave, confira o destinatário e informe o valor desejado.</p>
+              <span role="status" className="sr-only">{pixCopied ? "Chave Pix copiada" : ""}</span>
+            </div>
             <a href="https://github.com/LorenzaVolponi/giria-ai" className="mt-2 inline-flex font-semibold underline underline-offset-4">Apoiar o projeto no GitHub</a>
           </div>
         </section>
