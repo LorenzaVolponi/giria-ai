@@ -117,6 +117,8 @@ export default function EliteHomeLanding() {
   async function shareResult() {
     if (!translation) return;
     const url = new URL("/o-que-significa", window.location.origin);
+    url.searchParams.set("utm_source", "share");
+    url.searchParams.set("utm_medium", "organic");
     const text = [translation.term, translation.contextualMeaning || translation.adultTranslation || translation.meaning].filter(Boolean).join(": ");
     try {
       if (navigator.share) await navigator.share({ title: "Gíria AI", text, url: url.href });
@@ -124,6 +126,8 @@ export default function EliteHomeLanding() {
     } catch { /* Cancellation or unavailable clipboard. */ }
   }
 
+  const supportUrl = process.env.NEXT_PUBLIC_SUPPORT_URL;
+  const safeSupportUrl = supportUrl && /^https:\/\//i.test(supportUrl) ? supportUrl : null;
   const intelligence = translation?.intelligence;
 
   return (
@@ -270,6 +274,7 @@ export default function EliteHomeLanding() {
             <p className="mt-2 text-sm leading-6">Descubra significados, exemplos e contextos de expressões da internet e do cotidiano.</p>
             <a href="/o-que-significa" className="mt-4 inline-flex rounded-xl bg-[#d8d100] px-5 py-3 font-semibold text-[#111]">Explorar dicionário de gírias</a>
             <p className="mt-6 text-sm leading-6">Gostou do projeto? Compartilhe com alguém ou conheça o código aberto e as formas de contribuir.</p>
+            {safeSupportUrl && <a href={safeSupportUrl} target="_blank" rel="noopener noreferrer" className="mt-4 mr-4 inline-flex rounded-xl bg-[#d8d100] px-5 py-3 font-semibold text-[#111]">Apoiar financeiramente</a>}
             <a href="https://github.com/LorenzaVolponi/giria-ai" className="mt-2 inline-flex font-semibold underline underline-offset-4">Apoiar o projeto no GitHub</a>
           </div>
         </section>
