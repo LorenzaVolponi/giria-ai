@@ -59,12 +59,13 @@ export async function handleTranslatePost(request: NextRequest, route = "/api/tr
     const exactTerm = getIndexedTerm(result.normalized);
     const searchedTerm = exactTerm ? null : (searchIndexedTerms(result.normalized, 1)[0] ?? null);
     const intelligence = analyzeContext(text, exactTerm ?? searchedTerm);
-    const nearestTerm = intelligence.detectedTerm;
+    const candidateTerm = intelligence.detectedTerm;
+    const nearestTerm = intelligence.confidence === "baixa" ? null : candidateTerm;
     const riskLevel = nearestTerm?.riskLevel ?? "green";
     const matchType = exactTerm ? "exact" : nearestTerm ? (intelligence.confidence === "alta" ? "contextual" : "approximate") : "fallback";
 
     if (!nearestTerm || intelligence.confidence === "baixa" || matchType === "fallback") {
-      recordUnknownQuery(text, intelligence.confidence, nearestTerm?.term ?? null);
+      recordUnknownQuery(text, intelligence.confidence, candidateTerm?.term ?? null);
       await persistGeoSignal({
         type: "unknown_query",
         key: result.normalized || text,
@@ -74,19 +75,24 @@ export async function handleTranslatePost(request: NextRequest, route = "/api/tr
           confidence: intelligence.confidence,
           confidenceScore: intelligence.confidenceScore,
           matchType,
-          candidate: nearestTerm?.term ?? null,
+          candidate: candidateTerm?.term ?? null,
         },
       });
     }
 
     const response = NextResponse.json({
       ...result,
+      ...(nearestTerm ? {} : {
+        traducaoFormal: "Não encontrei um significado confirmado para essa expressão.",
+        explicacaoContextual: "Pode ser uma gíria nova, regional ou uma grafia alternativa.",
+        intencaoSocialEmocional: "Não é possível inferir a intenção com segurança.",
+      }),
       term: nearestTerm?.term ?? result.normalized,
-      meaning: nearestTerm?.meaning ?? result.traducaoFormal,
-      adultTranslation: nearestTerm?.adultTranslation ?? result.traducaoFormal,
+      meaning: nearestTerm?.meaning ?? "Significado ainda não confirmado.",
+      adultTranslation: nearestTerm?.adultTranslation ?? "Significado ainda não confirmado.",
       contextualMeaning: intelligence.contextualMeaning,
-      context: nearestTerm?.context ?? result.explicacaoContextual,
-      contextNotes: nearestTerm?.contextNotes ?? result.intencaoSocialEmocional,
+      context: nearestTerm?.context ?? "Envie mais contexto para ajudar na interpretação.",
+      contextNotes: nearestTerm?.contextNotes ?? "Intenção não confirmada.",
       category: nearestTerm?.category ?? "outros",
       riskLevel,
       riskLabel: RISK_CONFIG[riskLevel].label,
