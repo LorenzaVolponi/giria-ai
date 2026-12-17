@@ -14,9 +14,9 @@ type RegionKey = "Norte" | "Nordeste" | "Centro-Oeste" | "Sudeste" | "Sul" | "Br
 const regionOrder: RegionKey[] = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul", "Brasil"];
 
 function normalizeRegionLabel(region: string): RegionKey {
-  const r = region.toLowerCase();
-  if (r.includes("norte")) return "Norte";
+  const r = region.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   if (r.includes("nordeste")) return "Nordeste";
+  if (r.includes("norte")) return "Norte";
   if (r.includes("centro-oeste") || r.includes("centro oeste")) return "Centro-Oeste";
   if (r.includes("sudeste") || r.includes("minas") || r.includes("sao paulo") || r.includes("rio de janeiro")) return "Sudeste";
   if (r.includes("sul")) return "Sul";
@@ -42,6 +42,7 @@ export default async function GiriasRegionaisPage({ searchParams }: Props) {
       const m = term.region.match(/\(([A-Z]{2})\)/);
       if (!m || m[1] !== ufFilter) continue;
     }
+    if (query && !`${term.term} ${term.meaning} ${term.region}`.toLowerCase().includes(query)) continue;
     const bucket = normalizeRegionLabel(term.region);
     grouped.get(bucket)!.push(term);
   }
