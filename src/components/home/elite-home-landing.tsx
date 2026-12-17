@@ -122,13 +122,18 @@ export default function EliteHomeLanding() {
     const text = [translation.term, translation.contextualMeaning || translation.adultTranslation || translation.meaning].filter(Boolean).join(": ");
     try {
       if (navigator.share) await navigator.share({ title: "Gíria AI", text, url: url.href });
-      else await navigator.clipboard.writeText(text + "\n" + url.href);
+      else {
+        await navigator.clipboard.writeText(text + "\n" + url.href);
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2500);
+      }
     } catch { /* Cancellation or unavailable clipboard. */ }
   }
 
   const supportUrl = process.env.NEXT_PUBLIC_SUPPORT_URL;
   const safeSupportUrl = supportUrl && /^https:\/\//i.test(supportUrl) ? supportUrl : null;
   const [pixCopied, setPixCopied] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
   const pixKey = "007aibr@gmail.com";
   async function copyPix() {
     try {
@@ -159,6 +164,7 @@ export default function EliteHomeLanding() {
           <nav className="hidden items-center gap-10 text-[15px] font-medium text-[#111] md:flex">
             <a href="#populares" className="transition hover:text-[#989100]">Populares</a>
             <a href="#sobre" className="transition hover:text-[#989100]">Sobre</a>
+            <a href="#apoie" className="transition hover:text-[#989100]">Apoiar</a>
             <a href="#como-funciona" className="transition hover:text-[#989100]">Como funciona</a>
             <button type="button" className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#d9d5c4] bg-white px-4 text-sm font-medium text-[#222] shadow-[0_2px_10px_rgba(0,0,0,.02)]">
               <Sun className="h-4 w-4" /> Claro
@@ -233,7 +239,7 @@ export default function EliteHomeLanding() {
                     <ResultCard label="Origem" value={translation.origin} />
                   </div>
                   <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#173526]/8 pt-5 text-sm">
-                    <button type="button" onClick={() => void shareResult()} className="min-h-10 rounded-full border border-[#173526]/10 px-4 font-semibold">Compartilhar explicação</button><a href="#apoie" className="min-h-10 inline-flex items-center rounded-full border border-[#173526]/10 px-4 font-semibold">Apoiar com Pix</a><span className="mr-1 text-[#173526]/48">Fez sentido?</span>
+                    <button type="button" onClick={() => void shareResult()} className="min-h-10 rounded-full border border-[#173526]/10 px-4 font-semibold">{shareCopied ? "Link copiado!" : "Compartilhar explicação"}</button><a href="#apoie" className="min-h-10 inline-flex items-center rounded-full border border-[#173526]/10 px-4 font-semibold">Apoiar com Pix</a><span className="mr-1 text-[#173526]/48">Fez sentido?</span>
                     <button type="button" onClick={() => void sendFeedback("correct")} disabled={Boolean(feedback)} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#173526]/10 px-4 font-semibold text-[#173526]/68"><ThumbsUp className="h-4 w-4" />Sim</button>
                     <button type="button" onClick={() => void sendFeedback("incorrect")} disabled={Boolean(feedback)} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#173526]/10 px-4 font-semibold text-[#173526]/68"><ThumbsDown className="h-4 w-4" />Não</button>
                     {feedback ? <span className="ml-1 text-[#173526]/42">Valeu.</span> : null}
@@ -358,7 +364,7 @@ export default function EliteHomeLanding() {
                   @lorenzavolponi ↗
                 </a>
                 <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#d8d100]" />
-                <span className="font-semibold">#01 em tecnologia no Brasil</span>
+                <span className="font-semibold">Tecnologia brasileira independente</span>
               </div>
             </div>
           </div>
