@@ -36,14 +36,18 @@ function ensurePrimaryIndexes() {
     const key = normalizeSlangKey(term.term);
     if (key && !nextExact.has(key)) nextExact.set(key, term);
 
+    const bucket = nextCategory.get(term.category) ?? [];
+    bucket.push(term);
+    nextCategory.set(term.category, bucket);
+  }
+
+  // Canonical names must win over aliases, regardless of catalog order.
+  for (const term of SLANG_DATA) {
     for (const variation of safeVariations(term)) {
       const variationKey = normalizeSlangKey(variation);
       if (variationKey && !nextExact.has(variationKey)) nextExact.set(variationKey, term);
     }
 
-    const bucket = nextCategory.get(term.category) ?? [];
-    bucket.push(term);
-    nextCategory.set(term.category, bucket);
   }
 
   exactIndex = nextExact;
@@ -147,7 +151,7 @@ export function searchIndexedTerms(query: string, limit = 10): SlangTerm[] {
   if (exact) return [exact];
 
   ensureSearchIndexes();
-  const tokens = searchTokens(normalizedQuery);
+  const tokens = [...new Set(searchTokens(normalizedQuery))];
   if (tokens.length === 0) return [];
 
   const scores = new Map<SlangTerm, number>();
