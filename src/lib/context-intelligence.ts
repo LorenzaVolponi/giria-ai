@@ -1,5 +1,5 @@
 import type { SlangTerm } from "@/lib/slang-data";
-import { containsIndexedExpression, getIndexedTerm, getRelatedTerms, normalizeSlangKey } from "@/lib/slang-index";
+import { containsIndexedExpression, getIndexedTerm, normalizeSlangKey } from "@/lib/slang-index";
 
 export type ConfidenceLevel = "alta" | "media" | "baixa";
 export type ToneLabel = "positivo" | "neutro" | "ironico" | "provocativo" | "sensivel";
@@ -38,7 +38,7 @@ function detectFromNgrams(input: string): SlangTerm | null {
       // Prefer canonical expressions, then longer/more specific matches.
       // This preserves the old longest-expression behavior without scanning
       // every catalog entry or compiling regexes per request.
-      const score = (canonicalMatch ? 10_000 : 5_000) + size * 100 + candidate.length;
+      const score = size * 10_000 + (canonicalMatch ? 1_000 : 0) + candidate.length;
       if (!best || score > best.score) best = { term: match, score };
     }
   }
@@ -81,16 +81,6 @@ function detectIntent(term: SlangTerm | null, tone: ToneLabel) {
   return "Comunicação informal dependente do contexto da conversa.";
 }
 
-function alternativesFor(selected: SlangTerm | null): ContextAlternative[] {
-  if (!selected) return [];
-  return getRelatedTerms(selected, 2).map((term, index) => ({
-    term: term.term,
-    meaning: term.adultTranslation || term.meaning,
-    reason: term.category === selected.category ? "mesma categoria/contexto próximo" : "o sentido pode mudar conforme a conversa ou comunidade",
-    score: Number((0.72 - index * 0.08).toFixed(2)),
-  }));
-}
-
 export function analyzeContext(input: string, fallbackTerm: SlangTerm | null = null): ContextIntelligence {
   const detectedTerm = detectTermInContext(input) ?? fallbackTerm;
   const exactInSentence = detectedTerm ? containsIndexedExpression(input, detectedTerm) : false;
@@ -99,13 +89,13 @@ export function analyzeContext(input: string, fallbackTerm: SlangTerm | null = n
   const richContext = wordCount >= 8;
   const platform = detectPlatform(input, detectedTerm);
   const tone = detectTone(detectedTerm);
-  const alternatives = alternativesFor(detectedTerm);
+  const alternatives: ContextAlternative[] = [];
+  const directMatch = Boolean(getIndexedTerm(input));
 
-  let confidenceScore = detectedTerm ? (exactInSentence ? 0.9 : 0.66) : 0.2;
-  if (hasContext && detectedTerm) confidenceScore += 0.04;
-  if (richContext && detectedTerm) confidenceScore += 0.03;
-  if (platform && detectedTerm) confidenceScore += 0.02;
-  if (alternatives.length) confidenceScore -= exactInSentence && hasContext ? 0.05 : 0.12;
+  let confidenceScore = detectedTerm ? (directMatch ? 0.97 : exactInSentence ? 0.9 : 0.42) : 0.2;
+  if (hasContext && exactInSentence) confidenceScore += 0.02;
+  if (richContext && exactInSentence) confidenceScore += 0.01;
+  if (platform && exactInSentence) confidenceScore += 0.01;
   confidenceScore = Math.max(0.1, Math.min(0.99, confidenceScore));
 
   const confidence: ConfidenceLevel = confidenceScore >= 0.85 ? "alta" : confidenceScore >= 0.55 ? "media" : "baixa";
@@ -118,7 +108,9 @@ export function analyzeContext(input: string, fallbackTerm: SlangTerm | null = n
         : "Isso apareceu em conversa, rede social ou jogo? Cole a frase inteira que eu interpreto melhor."
     : null;
   const contextualMeaning = detectedTerm
-    ? hasContext
+    ? !exactInSentence && !directMatch
+      ? `Uma possibilidade é “${detectedTerm.term}”: ${detectedTerm.adultTranslation || detectedTerm.meaning}. Ainda não há evidência suficiente para confirmar.`
+      : hasContext
       ? `Aqui, “${detectedTerm.term}” provavelmente quer dizer: ${detectedTerm.adultTranslation}`
       : detectedTerm.adultTranslation
     : "Não há evidência suficiente para afirmar o significado com segurança. Envie a frase inteira ou diga onde apareceu.";
