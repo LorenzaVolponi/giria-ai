@@ -282,6 +282,14 @@ export default function EliteHomeLanding() {
             <h2 className="text-2xl font-semibold">Explore a linguagem brasileira</h2>
             <p className="mt-2 text-sm leading-6">Descubra significados, exemplos e contextos de expressões da internet e do cotidiano.</p>
             <a href="/o-que-significa" className="mt-4 inline-flex rounded-xl bg-[#d8d100] px-5 py-3 font-semibold text-[#111]">Explorar dicionário de gírias</a>
+            <nav aria-label="Explore o acervo" className="mt-5 grid gap-3 sm:grid-cols-2">
+              {[
+                { href: "/girias/regionais", title: "Gírias regionais do Brasil", description: "Explore expressões de diferentes regiões brasileiras." },
+                { href: "/guias", title: "Guias de linguagem informal", description: "Entenda expressões, memes e seus contextos." },
+                { href: "/observatorio", title: "Observatório da linguagem", description: "Conheça o acervo e a evolução da linguagem digital." },
+                { href: "/girias", title: "Dicionário de gírias", description: "Consulte expressões e seus significados." },
+              ].map(item => <a key={item.href} href={item.href} className="rounded-xl border border-[#ded9c7] p-4 transition hover:border-[#a69f00]"><h3 className="font-bold">{item.title}</h3><p className="mt-1 text-sm leading-5">{item.description}</p></a>)}
+            </nav>
             <p className="mt-6 text-sm leading-6">Gostou do projeto? Compartilhe com alguém ou conheça o código aberto e as formas de contribuir.</p>
             {safeSupportUrl && <a href={safeSupportUrl} target="_blank" rel="noopener noreferrer" className="mt-4 mr-4 inline-flex rounded-xl bg-[#d8d100] px-5 py-3 font-semibold text-[#111]">Apoiar financeiramente</a>}
             <div id="apoie" className="mt-5 rounded-2xl border border-[#ded9c7] bg-[#fcfaf0] p-5">
