@@ -12,7 +12,7 @@ export async function GET() {
     const slug = encodeURIComponent(item.term.toLowerCase().trim().replace(/\s+/g,"-"));
     const lastmod = item.evidence?.reviewedAt ? `<lastmod>${esc(item.evidence.reviewedAt)}</lastmod>` : "";
     return [
-      `${site}/o-que-significa/${slug}`,
+      item.canonicalUrl,
       `${site}/citation/${slug}`,
       `${site}/provenance/${slug}`,
       `${site}/source-authority/${slug}`,
