@@ -29,7 +29,11 @@ const report = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const blockingSeverities = new Set(["high", "critical"]);
 const allowlistedAdvisories = new Set(["GHSA-ggr8-5vv4-36mx"]);
 const prismaChain = new Set(["deepmerge-ts", "@prisma/config", "prisma"]);
-const vulnerabilities = report.vulnerabilities || {};
+if (report.error || report.auditReportVersion !== 2 || !report.metadata?.vulnerabilities || !report.vulnerabilities || typeof report.vulnerabilities !== "object" || Array.isArray(report.vulnerabilities)) {
+  console.error("[sec][CRITICO] Relatório npm audit inválido ou indisponível; não é seguro liberar a publicação.");
+  process.exit(1);
+}
+const vulnerabilities = report.vulnerabilities;
 const blocking = [];
 function advisoryIdsFor(name, seen = new Set()) {
   if (seen.has(name)) return [];
