@@ -53,6 +53,27 @@ fi
 curl -fsS "${BASE_URL}/" >/dev/null
 echo "[production-smoke] Home OK"
 
+# Verify the generated social image, including the response body: an HTTP 200
+# alone can mask a stream failure in ImageResponse.
+node - "${BASE_URL}" <<'NODE'
+const base = process.argv[2];
+(async () => {
+  for (const term of ["paraense", "farmar aura"]) {
+    const response = await fetch(`${base}/o-que-significa/${encodeURIComponent(term)}/opengraph-image`, { signal: AbortSignal.timeout(30000) });
+    if (!response.ok || !response.headers.get("content-type")?.includes("image/png")) {
+      throw new Error(`Invalid social image for ${term}: HTTP ${response.status}`);
+    }
+    const bytes = Buffer.from(await response.arrayBuffer());
+    const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+    const end = Buffer.from([0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130]);
+    if (bytes.length < 45 || !bytes.subarray(0, 8).equals(signature) || !bytes.subarray(-12).equals(end)) {
+      throw new Error(`Incomplete PNG social image for ${term}`);
+    }
+    console.log(`[production-smoke] OpenGraph PNG OK: ${term}`);
+  }
+})().catch((error) => { console.error(error); process.exitCode = 1; });
+NODE
+
 bash scripts/api-contract-check.sh "${BASE_URL}"
 
 if [[ -n "${ADMIN_API_TOKEN:-}" ]]; then

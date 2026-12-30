@@ -25,7 +25,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 980 }}>
           <div style={{ fontSize: 24, fontWeight: 700, color: "#9d9700", textTransform: "uppercase", letterSpacing: 3 }}>O que significa</div>
-          <div style={{ fontSize: 82, lineHeight: 0.98, fontWeight: 800, letterSpacing: -4 }}>“{name}”?</div>
+          <div style={{ display: "flex", fontSize: 82, lineHeight: 0.98, fontWeight: 800, letterSpacing: -4 }}>{`“${name}”?`}</div>
           <div style={{ fontSize: 30, lineHeight: 1.25, color: "#4f5552" }}>{definition.slice(0, 180)}</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(23,53,38,.14)", paddingTop: 24, fontSize: 18 }}>
